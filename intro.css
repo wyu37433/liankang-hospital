@@ -9,7 +9,7 @@ dialog.lk-intro {
   overflow: hidden;
   border-radius: 0;
   background: #f9fcfb;
-  color: #073c3d;
+  color: var(--brand-ink);
   font-size: clamp(32px, min(9.8vw, 14vh), 68px);
 }
 dialog.lk-intro[open] {

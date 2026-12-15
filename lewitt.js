@@ -1,15 +1,12 @@
 // Browser interpretation of the LeWitt Lines preview by @21st.
-// The four fields are drawn in logical pixels; the title is unprinted paper.
-const paper = "#f1eee4",
-  ink = "#302e29",
-  accent = "#b85a56";
+// The four fields are drawn in logical pixels, with a mint knockout behind the title.
 const clamp = (x) => Math.min(1, Math.max(0, x));
 const ease = (t) => t * t * (3 - 2 * t);
 export const transitionMs = 980;
 
 // Coordinates on the diagonals are intersections with the rectangle edges.
 // This keeps the spacing perpendicular to each line consistent in portrait.
-function field(ctx, x, y, w, h, dir, spacing, weight, time) {
+function field(ctx, x, y, w, h, dir, spacing, weight, time, color) {
   const step = dir < 2 ? spacing : spacing * Math.SQRT2;
   const extent = dir === 0 ? w : dir === 1 ? h : w + h;
   const count = Math.max(1, Math.floor(extent / step));
@@ -18,7 +15,7 @@ function field(ctx, x, y, w, h, dir, spacing, weight, time) {
   ctx.beginPath();
   ctx.rect(0, 0, w, h);
   ctx.clip();
-  ctx.strokeStyle = dir === 3 ? accent : ink;
+  ctx.strokeStyle = color;
   ctx.lineWidth = weight;
   ctx.lineCap = "round";
   ctx.beginPath();
@@ -68,10 +65,21 @@ export function sizePaper(canvas, width, height, dpr) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return null;
   ctx.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
-  return ctx;
+  // Resolve the hospital theme once per size, outside the animation loop.
+  const styles = getComputedStyle(canvas);
+  const ink = styles.getPropertyValue("--brand-ink").trim();
+  const accent = styles.getPropertyValue("--teal").trim();
+  const lines = ctx.createLinearGradient(0, 0, width, height);
+  lines.addColorStop(0, ink);
+  lines.addColorStop(1, accent);
+  const paper = ctx.createLinearGradient(0, 0, width, height * 0.3);
+  paper.addColorStop(0, "#f8fffd");
+  paper.addColorStop(0.5, styles.backgroundColor);
+  paper.addColorStop(1, styles.getPropertyValue("--hero-mint").trim());
+  return { ctx, ink, accent, paper, lines };
 }
 
-export function drawPaper(ctx, w, h, title, time) {
+export function drawPaper({ ctx, ink, accent, paper, lines }, w, h, title, time) {
   const spacing = Math.max(3.45, Math.min(9, w / 180));
   const weight = Math.max(0.89, spacing * 0.205);
   const gap = spacing * 0.93;
@@ -81,6 +89,8 @@ export function drawPaper(ctx, w, h, title, time) {
     row = (h - top - border - gap) / 2;
   ctx.fillStyle = paper;
   ctx.fillRect(0, 0, w, h);
+  ctx.save();
+  ctx.globalAlpha = 0.62;
   for (let i = 0; i < 4; i++) {
     field(
       ctx,
@@ -92,9 +102,11 @@ export function drawPaper(ctx, w, h, title, time) {
       spacing,
       weight,
       time,
+      i === 3 ? accent : lines,
     );
   }
 
+  ctx.restore();
   const family =
     '"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif';
   ctx.font = "700 100px " + family;
@@ -112,15 +124,20 @@ export function drawPaper(ctx, w, h, title, time) {
     gap / 2 +
     (metrics.actualBoundingBoxAscent - metrics.actualBoundingBoxDescent) / 2;
   const left = (w - metrics.width) / 2;
-  // A fine contour protects Chinese counters on lower density screens.
+  // Keep a light gap between the dark type and the moving hatch marks.
   const contour =
     ease(clamp((time - 205) / 180)) * (1 - ease(clamp((time - 678) / 143)));
-  ctx.lineWidth = Math.min(1.55, Math.max(1.15, size * 0.009));
+  ctx.lineWidth = Math.max(2, size * 0.035);
   ctx.lineJoin = "round";
-  ctx.strokeStyle = "rgba(48,46,41," + 0.31 * contour + ")";
+  ctx.strokeStyle = paper;
   ctx.fillStyle = paper;
   ctx.strokeText(title, left, baseline);
   ctx.fillText(title, left, baseline);
+  ctx.save();
+  ctx.globalAlpha = contour;
+  ctx.fillStyle = ink;
+  ctx.fillText(title, left, baseline);
+  ctx.restore();
 
   // Small four-way print key and an imprint along the lower edge.
   const key = Math.min(17, border * 0.205),
@@ -129,8 +146,11 @@ export function drawPaper(ctx, w, h, title, time) {
   ctx.save();
   ctx.globalAlpha =
     ease(clamp((time - 265) / 185)) * (1 - ease(clamp((time - 645) / 160)));
-  ctx.fillStyle = "rgba(48,46,41,.2)";
+  ctx.fillStyle = ink;
+  ctx.save();
+  ctx.globalAlpha *= 0.2;
   ctx.fillRect(0, h - border + gap, w, 0.7);
+  ctx.restore();
   for (let i = 0; i < 4; i++)
     field(
       ctx,
@@ -142,6 +162,7 @@ export function drawPaper(ctx, w, h, title, time) {
       key / 4,
       0.7,
       530,
+      i === 3 ? accent : ink,
     );
   ctx.font =
     "500 " +

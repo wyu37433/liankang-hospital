@@ -5,6 +5,8 @@
   background: #f5f8fa;
   --teal: #009d85;
   --soft: #e6f8f4;
+  --brand-ink: #073c3d;
+  --hero-mint: #d5f6f1;
   --gray: #738490;
   --line: #eaf0f2;
   font-size: 15px;
@@ -160,7 +162,7 @@ header {
   font-weight: 800;
   font-size: 25px;
   letter-spacing: 1px;
-  color: #073c3d;
+  color: var(--brand-ink);
   gap: 10px;
   white-space: nowrap;
 }
@@ -259,7 +261,7 @@ main.container {
   min-height: 68vh;
 }
 .hero {
-  background: linear-gradient(106deg, #d5f6f1 0%, #def8ef 40%, #b5f2df 90%);
+  background: linear-gradient(106deg, var(--hero-mint) 0%, #def8ef 40%, #b5f2df 90%);
   position: relative;
   isolation: isolate;
   border-radius: 22px;
@@ -1135,7 +1137,7 @@ code {
   width: 100%;
   height: 100%;
   z-index: 40;
-  background: #f1eee4;
+  background: var(--soft);
   cursor: pointer;
   touch-action: manipulation;
 }
