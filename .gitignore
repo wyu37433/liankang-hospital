@@ -1,0 +1,16 @@
+node_modules
+dist
+data
+.env
+*.log
+
+.env.*
+*.key
+*.pem
+*.sqlite*
+*.db
+*.db-*
+*.tgz
+*.zip
+.DS_Store
+dist-portfolio/

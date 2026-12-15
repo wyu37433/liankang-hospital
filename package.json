@@ -1,0 +1,29 @@
+{
+  "name": "hospital",
+  "version": "1.0.0",
+  "description": "链康医院 · 本地联盟链医院演示系统",
+  "main": "server.js",
+  "scripts": {
+    "test": "node --test tests/*.js",
+    "build": "vite build",
+    "start": "node server.js",
+    "browser": "node tests/browser.mjs",
+    "verify": "node verify.js",
+    "build:portfolio": "vite build --base=/liankang-hospital/ --outDir dist-portfolio"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "express": "^5.3.0",
+    "lucide-react": "^1.91.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.66.0",
+    "prettier": "^3.10.3",
+    "vite": "^8.4.3"
+  }
+}

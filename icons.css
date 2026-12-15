@@ -1,0 +1,355 @@
+/* Lucide Animated / 21st.dev. One gesture plays one short sequence. */
+.lk-icon {
+  overflow: visible;
+  pointer-events: none;
+}
+.lk-icon [pathLength] {
+  stroke-dasharray: 1 1;
+}
+.lk-icon :is(path, polygon, circle) {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.lk-icon.lk-audio path {
+  transform-box: view-box;
+  vector-effect: non-scaling-stroke;
+}
+.lk-icon.lk-bell {
+  transform-origin: 50% 18%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  button:enabled:is(:hover, :focus-visible, :active) {
+    & .lk-bell {
+      animation: lk-ring 0.5s ease-in-out;
+    }
+    & .lk-calendar circle {
+      animation: lk-day 0.4s calc(var(--step) * 100ms) ease-in-out;
+    }
+    & .lk-message path:not(:first-child) {
+      animation: lk-type 0.56s calc(var(--step) * 95ms) ease-in-out 2;
+    }
+    & .lk-check path:last-child {
+      animation:
+        lk-draw 0.43s ease-out,
+        lk-tick 0.43s ease-out;
+    }
+    & .lk-wallet {
+      animation: lk-pay 0.55s ease-in-out;
+    }
+    & .lk-pen path:nth-child(2) {
+      animation: lk-write 0.45s ease-in-out 2;
+    }
+    & .lk-pen path:last-child {
+      animation: lk-draw 0.7s ease-out;
+    }
+    & .lk-file [pathLength] {
+      animation: lk-erase 0.6s ease-in-out;
+    }
+    & .lk-receipt [pathLength] {
+      animation: lk-draw 0.35s linear backwards;
+    }
+    & :is(.lk-file, .lk-receipt) path:nth-last-child(2) {
+      animation-delay: 0.1s;
+    }
+    & :is(.lk-file, .lk-receipt) path:last-child {
+      animation-delay: 0.2s;
+    }
+    & .lk-users path:last-child {
+      animation: lk-join 0.52s ease-out;
+    }
+    & .lk-heart path:first-child {
+      animation:
+        lk-draw 0.42s ease-out,
+        lk-beat 0.42s 0.38s ease-in-out;
+    }
+    & .lk-heart path:last-child {
+      animation: lk-draw 0.41s 0.23s linear backwards;
+    }
+    & .lk-activity path {
+      animation: lk-trace 0.6s linear;
+    }
+    & .lk-pin {
+      animation: lk-locate 0.65s ease-in-out;
+    }
+    & .lk-pin circle {
+      animation: lk-draw 0.36s 0.2s backwards;
+    }
+    & .lk-book,
+    & .lucide-headphones {
+      animation: lk-book 0.6s ease-in-out;
+    }
+    & .lk-compass polygon {
+      animation: lk-north 0.82s cubic-bezier(0.23, 0.76, 0.34, 1.18);
+    }
+    & .lk-scope circle {
+      animation: lk-draw 0.22s linear;
+    }
+    & .lk-scope path {
+      animation: lk-trace 0.3s 0.42s linear backwards;
+    }
+    & .lk-scope path:nth-child(3) {
+      animation-delay: 0.18s;
+    }
+    & .lk-download path:last-child {
+      animation: lk-drop 0.54s ease-out;
+    }
+    & .lk-send path:first-child {
+      animation: lk-fly 0.75s ease-in-out;
+    }
+    & .lk-send path:last-child {
+      animation: lk-tail 0.75s ease-in-out;
+    }
+    & .lk-audio path:not(:first-child) {
+      animation: lk-level 0.5s ease-in-out 2;
+    }
+    & .lk-audio path:nth-child(3) {
+      animation-duration: 0.36s;
+      animation-iteration-count: 3;
+    }
+    & .lk-audio path:nth-child(4) {
+      --level: 1.65;
+      animation-duration: 0.45s;
+    }
+    & .lk-audio path:nth-child(5) {
+      --level: 0.64;
+      animation-delay: 0.14s;
+    }
+    & .lucide-pill {
+      animation: lk-roll 0.58s ease-in-out;
+    }
+    & .lucide-building-complex {
+      transform-origin: bottom;
+      animation: lk-rise 0.5s ease-out;
+    }
+    &
+      :is(
+        .lucide-music-2,
+        .lucide-music-note,
+        .lucide-volume-2,
+        .lucide-volume-x
+      ) {
+      animation: lk-ring 0.5s ease-in-out;
+    }
+  }
+  .search:is(:hover, :focus-within) .lk-search {
+    animation: lk-find 0.8s ease-in-out;
+  }
+
+  /* Keep the homepage illustrations. Entry and interaction use different layers. */
+  .q1 {
+    --arrival: 70ms;
+  }
+  .q2 {
+    --arrival: 140ms;
+  }
+  .q3 {
+    --arrival: 210ms;
+  }
+  .lk-ready .art {
+    animation: lk-arrive 0.55s var(--arrival, 0s) ease-out;
+  }
+  .quick:is(:hover, :focus-visible, :active) .lk-tile {
+    animation: var(--gesture) 0.68s ease-in-out;
+  }
+  .q0 {
+    --gesture: lk-flip;
+  }
+  .q1 {
+    --gesture: lk-reply;
+  }
+  .q2 {
+    --gesture: lk-find;
+  }
+  .q3 {
+    --gesture: lk-pay;
+  }
+}
+@keyframes lk-draw {
+  from {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes lk-trace {
+  from {
+    stroke-dashoffset: -1;
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes lk-erase {
+  50% {
+    stroke-dashoffset: 1;
+    opacity: 0.15;
+  }
+}
+@keyframes lk-tick {
+  from {
+    transform: scale(0.5);
+  }
+  75% {
+    transform: scale(1.12);
+  }
+}
+@keyframes lk-ring {
+  25%,
+  75% {
+    transform: rotate(-10deg);
+  }
+  50% {
+    transform: rotate(10deg);
+  }
+}
+@keyframes lk-day {
+  50% {
+    opacity: 0.25;
+    transform: scale(0.7);
+  }
+}
+@keyframes lk-type {
+  40% {
+    opacity: 0.16;
+    transform: translateY(-2px);
+  }
+}
+@keyframes lk-pay {
+  45% {
+    transform: translateY(-12.5%) rotate(-4deg);
+  }
+  75% {
+    transform: rotate(2deg);
+  }
+}
+@keyframes lk-write {
+  33% {
+    transform: translate(-0.5px, 1px);
+  }
+  66% {
+    transform: translate(1px, -0.5px);
+  }
+}
+@keyframes lk-join {
+  from {
+    transform: translateX(-6px);
+    opacity: 0;
+  }
+  65% {
+    transform: translateX(0.8px);
+  }
+}
+@keyframes lk-beat {
+  45% {
+    transform: scale(1.1);
+  }
+}
+@keyframes lk-locate {
+  45% {
+    transform: translateY(-5px);
+  }
+  78% {
+    transform: translateY(1px);
+  }
+}
+@keyframes lk-book {
+  25%,
+  75% {
+    transform: rotate(-8deg);
+  }
+  50% {
+    transform: translateY(-2px) scale(1.04) rotate(8deg);
+  }
+}
+@keyframes lk-north {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes lk-drop {
+  38% {
+    transform: translateY(3px);
+  }
+  70% {
+    transform: translateY(-1px);
+  }
+}
+@keyframes lk-fly {
+  50% {
+    transform: translate(3px, -3px) scale(0.8);
+  }
+}
+@keyframes lk-tail {
+  0%,
+  100% {
+    transform: translate(-3px, 3px);
+    opacity: 0;
+  }
+  50% {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes lk-level {
+  50% {
+    transform: scaleY(var(--level, 0.3));
+  }
+}
+@keyframes lk-roll {
+  35% {
+    transform: rotate(-20deg) translateY(-2px);
+  }
+  70% {
+    transform: rotate(9deg);
+  }
+}
+@keyframes lk-rise {
+  from {
+    transform: scaleY(0.65);
+  }
+  60% {
+    transform: scaleY(1.06);
+  }
+}
+@keyframes lk-find {
+  33% {
+    transform: translateY(-12%);
+  }
+  66% {
+    transform: translateX(-10%);
+  }
+}
+@keyframes lk-arrive {
+  from {
+    transform: translateY(7%) scale(0.93);
+  }
+  65% {
+    transform: translateY(-3%) scale(1.035);
+  }
+}
+@keyframes lk-flip {
+  38% {
+    transform: perspective(250px) rotateX(-24deg) translateY(-6%);
+  }
+  70% {
+    transform: perspective(250px) rotateX(10deg);
+  }
+}
+@keyframes lk-reply {
+  32% {
+    transform: translateY(-8%) rotate(6deg) scale(1.06);
+  }
+  65% {
+    transform: rotate(-4deg) scale(0.98);
+  }
+}

@@ -1,0 +1,215 @@
+/* One measured track for header navigation, specialty filters and inbox tabs. */
+.lk-tabs {
+  position: relative;
+  isolation: isolate;
+}
+.lk-tabs::before {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  left: 0;
+  top: 0;
+  height: 100%;
+  background: var(--teal);
+  width: var(--tab-width, 0px);
+  transform: translateX(var(--tab-left, 0px));
+  border-radius: 30px;
+}
+.lk-tabs button {
+  position: relative;
+}
+.lk-tabs.navigation::before {
+  top: auto;
+  bottom: 0;
+  width: 30px;
+  height: 4px;
+  transform: translateX(
+    calc(var(--tab-left, 0px) + var(--tab-width, 0px) / 2 - 15px)
+  );
+}
+.lk-tabs.talk-filters::before {
+  background: #e3f7f2;
+  border-radius: 9px;
+}
+.lk-tabs.filters button.selected {
+  background: transparent;
+}
+.lk-chat-link {
+  color: #007f70;
+  font-size: 14px;
+  gap: 5px;
+  white-space: nowrap;
+}
+.lk-chat-link svg {
+  margin-top: 1px;
+}
+@media (max-width: 420px) {
+  .lk-chat-link {
+    font-size: 13px;
+  }
+  .head .lk-chat-actions {
+    gap: 7px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lk-page-paper[data-cover]
+    ~ main
+    :is(
+      .talk-thread,
+      .talk-info,
+      .talk-list,
+      .talk-row,
+      .talk-msg,
+      .talk-portrait,
+      .doctor,
+      .entry,
+      .serviceGrid button,
+      .art
+    ) {
+    animation-play-state: paused;
+  }
+  .lk-tabs::before {
+    transition:
+      transform 0.34s cubic-bezier(0.22, 0.8, 0.21, 1.08),
+      width 0.3s ease;
+  }
+  .lk-tabs button {
+    transition:
+      color 0.2s,
+      background-color 0.19s,
+      transform 0.18s;
+  }
+  :is(.dropdown, .lk-sound-panel) {
+    transform-origin: top right;
+    animation: lk-pop 0.2s ease-out;
+  }
+  dialog[open]:not(.lk-intro) {
+    animation: lk-dialog 0.25s cubic-bezier(0.22, 0.86, 0.25, 1);
+  }
+  dialog[open]:not(.lk-intro)::backdrop {
+    animation: lk-dim 0.2s ease-out;
+  }
+  .toast {
+    animation: lk-toast 0.31s cubic-bezier(0.18, 0.8, 0.33, 1.22);
+  }
+  .doctor,
+  .entry,
+  .talk-row,
+  .serviceGrid button {
+    animation: lk-reveal 0.25s ease-out backwards;
+  }
+  :is(.talk-row, .serviceGrid button, .entry, .doctor):nth-child(2) {
+    animation-delay: 35ms;
+  }
+  :is(.talk-row, .serviceGrid button, .entry, .doctor):nth-child(3) {
+    animation-delay: 65ms;
+  }
+  :is(.talk-row, .serviceGrid button, .entry, .doctor):nth-child(4) {
+    animation-delay: 90ms;
+  }
+  :is(.talk-row, .serviceGrid button, .entry, .doctor):nth-child(n + 5) {
+    animation-delay: 115ms;
+  }
+  .profile .face,
+  .talk-row .face,
+  .more svg,
+  .entry > svg:last-child {
+    transition: transform 0.24s ease;
+  }
+  :is(.profile, .talk-row):is(:hover, :focus-visible) .face {
+    transform: scale(1.055);
+  }
+  .more:hover svg,
+  .entry:hover > svg:last-child {
+    transform: translateX(3px);
+  }
+  .serviceGrid button:hover {
+    translate: 0 -2px;
+  }
+  .serviceGrid button {
+    transition:
+      background 0.2s,
+      translate 0.2s,
+      color 0.2s;
+  }
+  .btn:not(:disabled):hover {
+    box-shadow: 0 4px 12px #00846f25;
+  }
+  .talk-msg {
+    animation: lk-bubble 0.26s cubic-bezier(0.2, 0.74, 0.25, 1) backwards;
+    transform-origin: left bottom;
+  }
+  .talk-msg.is-mine {
+    transform-origin: right bottom;
+  }
+  .talk-thread,
+  .talk-info,
+  .talk-list,
+  .talk-summary,
+  .talk-latest,
+  details[open] > p {
+    animation: lk-reveal 0.22s ease-out;
+  }
+  .talk-badge.live::before {
+    animation: lk-presence 1.3s ease-out 2;
+  }
+  .talk-portrait {
+    animation: lk-pop 0.4s cubic-bezier(0.2, 0.8, 0.26, 1.3);
+  }
+}
+@keyframes lk-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.94) translateY(-4px);
+  }
+}
+@keyframes lk-reveal {
+  from {
+    opacity: 0;
+    translate: 0 7px;
+  }
+}
+@keyframes lk-dialog {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.975);
+  }
+}
+@keyframes lk-dim {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes lk-toast {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -15px) scale(0.96);
+  }
+}
+@keyframes lk-bubble {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+  }
+}
+@keyframes lk-presence {
+  from {
+    box-shadow: 0 0 0 0 #009d853b;
+  }
+  to {
+    box-shadow: 0 0 0 6px transparent;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .talk *,
+  .lk-tabs::before,
+  button,
+  .lk-switch::before {
+    transition: none;
+  }
+  .quick:hover,
+  .chainCard:hover,
+  button:active {
+    transform: none;
+  }
+}
