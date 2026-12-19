@@ -259,6 +259,13 @@ func TestWebAndAPI(t *testing.T) {
 		if w.Code != code {
 			t.Fatalf("%s %d %s", path, w.Code, w.Body)
 		}
+		if code == http.StatusSeeOther {
+			base, _ := url.Parse("https://example.org/liankang-hospital/")
+			next, err := base.Parse(w.Header().Get("Location"))
+			if err != nil || next.Host != base.Host || next.Path != base.Path || next.Query().Get("p") != "就诊人管理" {
+				t.Fatalf("redirect escaped public route: %v, %v", next, err)
+			}
+		}
 		if cs := w.Result().Cookies(); len(cs) > 0 {
 			cookie = cs[0]
 		}

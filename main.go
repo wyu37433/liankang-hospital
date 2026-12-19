@@ -242,7 +242,10 @@ func (a *App) serve(w http.ResponseWriter, r *http.Request) {
 			fail(w, false, invalid)
 			return
 		}
-		http.Redirect(w, r, destination(op, in, s), http.StatusSeeOther)
+		// Keep the public path when the reverse proxy strips its prefix.
+		// http.Redirect would turn this query-only URL into "/?…".
+		w.Header().Set("Location", destination(op, in, s))
+		w.WriteHeader(http.StatusSeeOther)
 		return
 	}
 	s := result.(*State)
