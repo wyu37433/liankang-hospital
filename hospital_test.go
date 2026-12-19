@@ -293,9 +293,15 @@ func TestWebAndAPI(t *testing.T) {
 	}
 	send("GET", "/?p="+url.QueryEscape("凭证详情")+"&verify=1&id="+s.Records[0].ID, "", "", 200)
 	a.public = true
+	cookie = nil
+	t.Setenv("COOKIE_PATH", "/liankang-hospital/")
 	if !strings.Contains(send("GET", "/", "", "", 200), "保存在服务器") {
 		t.Fatal("missing public data notice")
 	}
+	if cookie == nil || cookie.Path != "/liankang-hospital/" {
+		t.Fatal("missing scoped demo cookie")
+	}
+	send("POST", "/", "op=member&name=demo&relation=test&csrf="+csrf(cookie.Value), form, 303)
 	send("POST", "/api/register", `{}`, api, 400)
 }
 

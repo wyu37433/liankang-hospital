@@ -266,15 +266,17 @@ func (q *request) rotate(old, id string) error {
 	if _, err := q.tx.Exec("DELETE FROM sessions WHERE token=? OR expires<=?", consortium.Hash(old), now()); err != nil {
 		return err
 	}
-	if q.public {
-		if _, err := q.tx.Exec("DELETE FROM users WHERE account IS NULL AND NOT EXISTS (SELECT 1 FROM sessions WHERE owner=users.id)"); err != nil {
-			return err
-		}
-	}
 	q.owner = id
 	q.token = consortium.Random()
-	_, err := q.tx.Exec("INSERT INTO sessions VALUES(?,?,?)", consortium.Hash(q.token), id, time.Now().Add(24*time.Hour).UnixMilli())
-	return err
+	if _, err := q.tx.Exec("INSERT INTO sessions VALUES(?,?,?)", consortium.Hash(q.token), id, time.Now().Add(24*time.Hour).UnixMilli()); err != nil {
+		return err
+	}
+	// Link the new visitor before removing demo users without a live session.
+	if q.public {
+		_, err := q.tx.Exec("DELETE FROM users WHERE account IS NULL AND NOT EXISTS (SELECT 1 FROM sessions WHERE owner=users.id)")
+		return err
+	}
+	return nil
 }
 func (q *request) authenticate(op, old string, a Input) error {
 	if q.public && op != "init" {
