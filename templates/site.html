@@ -17,6 +17,7 @@
 <a class="row me" href="?p=账号" aria-label="账号管理"><span class="face f{{if .Physician}}{{.DocID}}{{else}}8{{end}}"></span><span>{{.Name}}</span>⌄</a>
 </div></div></header>
 <main class="container">
+{{if .PublicDemo}}<div class="note">公开演示 · 仅限虚构资料。问诊、图片和病历保存在服务器，浏览器会话有效期为 24 小时。存证摘要和签名会保留。请勿填写真实信息。</div>{{end}}
 {{if .Notice}}<div class="notice" role="status">{{.Notice}}</div>{{end}}
 {{if eq .Page "首页"}}{{template "home" .}}
 {{else if eq .Page "诊聊"}}{{template "chat" .}}

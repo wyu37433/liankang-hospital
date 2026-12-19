@@ -293,6 +293,9 @@ func TestWebAndAPI(t *testing.T) {
 	}
 	send("GET", "/?p="+url.QueryEscape("凭证详情")+"&verify=1&id="+s.Records[0].ID, "", "", 200)
 	a.public = true
+	if !strings.Contains(send("GET", "/", "", "", 200), "保存在服务器") {
+		t.Fatal("missing public data notice")
+	}
 	send("POST", "/api/register", `{}`, api, 400)
 }
 
