@@ -1,0 +1,37 @@
+{{define "sound-button"}}
+<button type="button" class="sound-trigger" popovertarget="sounds" aria-label="声音设置" title="声音设置">
+  <svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17V5l12-2v12M9 9l12-2"/><ellipse cx="6" cy="17.5" rx="3" ry="2.5"/><ellipse cx="18" cy="15.5" rx="3" ry="2.5"/></svg>
+</button>
+<section id="sounds" popover aria-label="声音设置">
+  <div class="between sound-heading"><b>声音设置</b>
+    <button type="button" popovertarget="sounds" popovertargetaction="hide" aria-label="关闭声音设置"><svg width="20" height="20" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+  </div>
+  <iframe src="sound{{if .Desk}}?desk=1{{end}}" title="音乐与操作音效" allow="autoplay"></iframe>
+</section>
+{{end}}
+
+{{define "sound-panel"}}
+<!doctype html><html lang="zh-CN"><head>{{template "meta"}}<title>音乐与操作音效</title></head>
+<body class="sound-body">
+<form method="post">
+  {{template "csrf" .}}
+  <button class="sound-toggle between" name="action" value="{{if .Effects}}effects-off{{else}}effects-on{{end}}" role="switch" aria-checked="{{.Effects}}" aria-label="操作音效">
+    <span><strong>操作音效</strong><small>切换页面、发送消息、提交成功</small></span><span class="sound-switch"></span>
+  </button>
+  <div class="samples" role="group" aria-label="试听提示音">
+    <button name="action" value="navigate" {{if not .Effects}}disabled{{end}}>▷ 切页</button>
+    <button name="action" value="hover-chat" {{if not .Effects}}disabled{{end}}>▷ 消息</button>
+    <button name="action" value="success" {{if not .Effects}}disabled{{end}}>▷ 成功</button>
+  </div>
+  {{if .Preview}}<audio autoplay src="public/sound/{{.Preview}}.mp3"></audio>{{end}}
+  <button class="sound-toggle between" name="action" value="{{if .Music}}music-off{{else}}music-on{{end}}" role="switch" aria-checked="{{.Music}}" aria-label="背景音乐">
+    <span><strong>背景音乐</strong><small>晴日花园 · 循环播放</small></span><span class="sound-switch"></span>
+  </button>
+  {{if .Music}}<audio class="garden" controls autoplay loop aria-label="晴日花园" src="public/sound/garden.mp3#t={{.Offset}}"></audio>{{end}}
+  <button class="mute" name="action" value="mute" {{if not (or .Effects .Music)}}disabled{{end}}>
+    {{if or .Effects .Music}}全部静音{{else}}已静音{{end}}
+  </button>
+  <small>{{if .Music}}若未自动播放，请点播放器的播放键。{{else}}设置保存在当前浏览器中。{{end}}</small>
+</form>
+</body></html>
+{{end}}

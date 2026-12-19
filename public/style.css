@@ -1203,3 +1203,96 @@ audio {max-width:95%}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media print{header,footer,.no-print,.head a,form,.notice{display:none!important}body{background:white}}
+
+/* The sound popover stays outside the patient and clinician forms. */
+.sound-trigger, .sound-heading button {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+}
+.sound-trigger:hover, .sound-heading button:hover, .right:has(#sounds:popover-open) .sound-trigger {
+  background: var(--soft);
+  color: #00806d;
+}
+#sounds {
+  position: fixed;
+  inset: 69px max(4vw, calc((100vw - 1180px)/2)) auto auto;
+  margin: 0;
+  width: min(326px, 92vw);
+  max-height: calc(100dvh - 84px);
+  border: 1px solid #dceae8;
+  border-radius: 18px;
+  color: var(--brand-ink);
+  background: white;
+  box-shadow: 0 12px 42px #133a4129;
+  padding: 0;
+}
+.sound-heading {
+  padding: 12px 14px 8px 20px;
+  border-bottom: 1px solid var(--line);
+}
+#sounds iframe {
+  display: block;
+  border: 0;
+  width: 100%;
+  height: 304px;
+}
+.sound-body {background: white}
+.sound-body form {padding: 0 20px}
+.sound-toggle {
+  width: 100%;
+  padding: 14px 0 11px;
+  text-align: left;
+  gap: 8px;
+}
+.sound-body small {display: block; font-size: 12px; margin-top: 2px}
+.sound-switch {
+  flex: none;
+  padding: 3px;
+  width: 38px;
+  background: #9cafb6;
+  border-radius: 18px;
+}
+.sound-switch::after {
+  content: "";
+  display: block;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 2px 4px #062f4030;
+}
+.sound-toggle[aria-checked="true"] .sound-switch {background: var(--teal)}
+.sound-toggle[aria-checked="true"] .sound-switch::after {transform: translateX(16px)}
+.samples {display: flex; gap: 6px; padding-bottom: 15px; border-bottom: 1px solid var(--line)}
+.samples button,.mute {
+  flex: 1;
+  padding: 8px 0;
+  font-size: 13px;
+  border-radius: 9px;
+  color: #046d60;
+  background: var(--soft);
+}
+.samples button:enabled:hover,.mute:enabled:hover {background:#ccf5ec}
+.sound-body .garden {display:block; height:36px; width:100%; max-width:none}
+.mute {width:100%; margin:12px 0 3px; color:#334f5b; background:#f1f6f7}
+.mute + small {text-align:center}
+@media (min-width: 761px) and (max-width: 1120px) {
+  .bar {gap: 14px}
+  nav {gap: 16px}
+  .right {gap: 8px}
+}
+@media (max-width: 760px) {
+  #sounds {top: 56px}
+  .right {gap: 8px}
+}
+@media (max-width: 390px) {
+  .bar .me span:last-of-type {display: none}
+}
+@media (min-width: 1121px) and (max-width: 1260px) {
+  .bar {gap: 26px}
+  nav {gap: 24px}
+  .right {gap: 14px}
+}

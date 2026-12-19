@@ -82,6 +82,8 @@ func main() {
 func (a *App) handler() http.Handler {
 	mux := http.NewServeMux()
 	mux.Handle("GET /public/", http.FileServer(http.FS(assets)))
+	mux.HandleFunc("GET /sound", serveSound)
+	mux.HandleFunc("POST /sound", serveSound)
 	mux.HandleFunc("GET /{$}", a.serve)
 	mux.HandleFunc("POST /{$}", a.serve)
 	mux.HandleFunc("POST /api/{op}", a.serve)
@@ -244,6 +246,9 @@ func (a *App) serve(w http.ResponseWriter, r *http.Request) {
 		}
 		// Keep the public path when the reverse proxy strips its prefix.
 		// http.Redirect would turn this query-only URL into "/?…".
+		if cue := actionCue(op); cue != "" && effectsOn(r) {
+			setSoundCookie(w, r, "lk_cue", op, 20)
+		}
 		w.Header().Set("Location", destination(op, in, s))
 		w.WriteHeader(http.StatusSeeOther)
 		return
@@ -275,6 +280,7 @@ func (a *App) serve(w http.ResponseWriter, r *http.Request) {
 			v.Check = &check
 		}
 	}
+	v.Cue = soundForPage(w, r, v)
 	render(w, 200, "page", v)
 }
 func download(w http.ResponseWriter, name string, v any) {

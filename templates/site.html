@@ -1,5 +1,5 @@
 {{define "meta"}}<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="icon" href="public/logo.svg"><link rel="stylesheet" href="public/style.css">{{end}}
+<link rel="icon" href="public/logo.svg"><link rel="stylesheet" href="public/style.css?v=sound1">{{end}}
 {{define "error"}}<!doctype html><html lang="zh-CN"><head>{{template "meta"}}<title>操作未完成 · 链康医院</title></head>
 <body><main class="container"><section class="panel stack"><h2>操作未完成</h2><p class="error">{{.}}</p><p>可用浏览器后退键返回上一页。</p><a href="./">返回首页</a></section></main></body></html>{{end}}
 {{define "csrf"}}<input type="hidden" name="csrf" value="{{.CSRF}}">{{end}}
@@ -8,10 +8,12 @@
 {{define "page"}}<!doctype html>
 <html lang="zh-CN"><head>{{template "meta"}}<title>{{.Page}} · 链康医院</title></head>
 <body>
+{{if .Cue}}<audio class="action-cue" autoplay src="public/sound/{{.Cue}}.mp3"></audio>{{end}}
 <header><div class="container bar">
 <a class="brand" href="./"><img src="public/logo.svg" alt="">链康医院</a>
 {{if not .Physician}}<nav>{{range nav}}<a href="?p={{.}}" {{if eq $.Page .}}class="active" aria-current="page"{{end}}>{{.}}</a>{{end}}</nav>{{end}}
 <div class="row right">
+{{template "sound-button" .}}
 {{if not .Physician}}<a class="secure" href="?p=联盟链存证">{{template "shield"}} 联盟链存证</a>
 <a class="bell {{if .Unread}}unread{{end}}" href="?p=消息中心" aria-label="消息中心"><svg width="23" height="23" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a2 2 0 0 0 3.4 0"/></svg></a><i></i>{{end}}
 <a class="row me" href="?p=账号" aria-label="账号管理"><span class="face f{{if .Physician}}{{.DocID}}{{else}}8{{end}}"></span><span>{{.Name}}</span>⌄</a>
@@ -41,7 +43,7 @@
 {{else}} {{template "services" .}} {{end}}
 </section>{{end}}
 </main><footer>链康医院 · 本地联盟链模拟 · 仅限虚构资料，无真实诊疗和交易
-<details><summary>音乐与开场</summary><div class="row wrap"><a href="#intro">重播开场</a> 晴日花园 <audio controls loop preload="none" src="public/sound/garden.mp3"></audio></div></details>
+<div class="row"><button popovertarget="sounds">声音设置</button><i></i><a href="#intro">重播开场</a></div>
 <div id="intro"><a href="#">跳过</a><img src="public/logo.svg" alt=""><h1>链康医院</h1><audio controls preload="none" src="public/liankang-intro.mp3"></audio></div>
 </footer></body></html>{{end}}
 

@@ -29,6 +29,7 @@ var messages = map[string]string{
 
 type View struct {
 	*State
+	Cue                                                  string
 	Page, Name, CSRF, Notice, Tab, Query, Date, Greeting string
 	Doctors                                              []Doctor
 	Records                                              []Record

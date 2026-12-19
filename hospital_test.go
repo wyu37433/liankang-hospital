@@ -266,8 +266,10 @@ func TestWebAndAPI(t *testing.T) {
 				t.Fatalf("redirect escaped public route: %v, %v", next, err)
 			}
 		}
-		if cs := w.Result().Cookies(); len(cs) > 0 {
-			cookie = cs[0]
+		for _, c := range w.Result().Cookies() {
+			if c.Name == "lk" {
+				cookie = c
+			}
 		}
 		if !strings.Contains(w.Header().Get("Content-Security-Policy"), "script-src 'none'") || strings.Contains(w.Body.String(), "<script") {
 			t.Fatal("scripts")
