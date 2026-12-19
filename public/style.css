@@ -139,7 +139,7 @@ main.container,
 .loading,
 .empty,
 .dropdown,
-.serviceGrid button,
+.serviceGrid a,
 .chainCard {
   display: flex;
   flex-direction: column;
@@ -173,7 +173,7 @@ nav {
   align-self: stretch;
   gap: clamp(24px, 3vw, 48px);
 }
-nav button {
+nav a {
   height: 100%;
   position: relative;
   white-space: nowrap;
@@ -231,7 +231,7 @@ nav .active {
   display: inline-block;
   flex: none;
   border-radius: 50%;
-  background: url(/people.webp);
+  background: url(people.webp);
   background-size: 300% 300%;
 }
 .dropdown {
@@ -270,7 +270,7 @@ main.container {
 .landscape {
   position: absolute;
   inset: 0 0 0 39%;
-  background: url(/hero.webp) center/100% 100%;
+  background: url(hero.webp) center/100% 100%;
   mask-image: linear-gradient(90deg, transparent, #000 33%);
   filter: hue-rotate(15deg) saturate(0.83);
   z-index: -1;
@@ -362,10 +362,10 @@ textarea::placeholder {
   gap: 19px;
   white-space: nowrap;
 }
-.hot button {
+.hot a {
   color: #356666;
 }
-.hot button:hover {
+.hot a:hover {
   color: var(--teal);
 }
 .primary,
@@ -423,7 +423,7 @@ textarea::placeholder {
   display: block;
   width: 100%;
   aspect-ratio: 1;
-  background: url(/icons.webp);
+  background: url(icons.webp);
   background-size: 200%;
 }
 .q0 .art {
@@ -453,8 +453,8 @@ textarea::placeholder {
   scrollbar-width: none;
   margin: 19px 0 2px;
 }
-.filters button,
-.dates button {
+.filters a,
+.dates a {
   background: #f4f7f9;
   color: #546471;
   min-width: 68px;
@@ -463,8 +463,8 @@ textarea::placeholder {
   white-space: nowrap;
   font-size: 14px;
 }
-.filters button:hover,
-.dates button:hover,
+.filters a:hover,
+.dates a:hover,
 .dates .selected {
   color: #008a75;
   background: #ddf9f2;
@@ -614,14 +614,14 @@ aside .panel {
   margin: 24px 0;
   gap: 16px;
 }
-.serviceGrid button {
+.serviceGrid a {
   background: #f6fafb;
   padding: 26px 5px;
   border-radius: 14px;
   align-items: center;
   gap: 10px;
 }
-.serviceGrid button:hover {
+.serviceGrid a:hover {
   background: var(--soft);
 }
 .serviceGrid svg {
@@ -632,7 +632,7 @@ aside .serviceGrid {
   gap: 10px;
   margin: 18px 0 0;
 }
-aside .serviceGrid button {
+aside .serviceGrid a {
   padding: 15px 0;
   font-size: 14px;
 }
@@ -717,7 +717,7 @@ dialog::backdrop {
 .dates {
   gap: 6px;
 }
-.dates button {
+.dates a {
   flex: 1;
   border-radius: 10px;
   font-size: 13px;
@@ -813,7 +813,7 @@ code {
   .filters {
     gap: 6px;
   }
-  .filters button {
+  .filters a {
     min-width: 56px;
     padding: 6px 12px;
   }
@@ -886,7 +886,7 @@ code {
     gap: 0;
     height: 50px;
   }
-  nav button {
+  nav a {
     font-size: 14px;
   }
   main.container {
@@ -975,7 +975,7 @@ code {
   .filters {
     margin: 14px 0 4px;
   }
-  .filters button {
+  .filters a {
     font-size: 13px;
     min-width: 50px;
     padding: 6px 10px;
@@ -1025,7 +1025,7 @@ code {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 8px;
   }
-  .serviceGrid button {
+  .serviceGrid a {
     padding: 18px 3px;
     font-size: 13px;
   }
@@ -1035,7 +1035,7 @@ code {
   .dates {
     gap: 3px;
   }
-  .dates button {
+  .dates a {
     font-size: 11px;
   }
   .btn,
@@ -1093,7 +1093,7 @@ code {
     justify-content: space-between;
     gap: 2px;
   }
-  .columns .filters button {
+  .columns .filters a {
     font-size: 12px;
     min-width: 0;
     padding: 6px min(1.5vw, 12px);
@@ -1110,6 +1110,7 @@ code {
   }
   .profile > div .line {
     font-size: 11px;
+    column-gap:5px;
   }
   .activity {
     flex-wrap: wrap;
@@ -1120,7 +1121,7 @@ code {
     padding-left: 12px;
     padding-right: 12px;
   }
-  .columns .filters button {
+  .columns .filters a {
     padding: 6px 1vw;
   }
   h1 {
@@ -1131,28 +1132,74 @@ code {
   }
 }
 
-.lk-page-paper:not([hidden]) {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 40;
-  background: var(--soft);
-  cursor: pointer;
-  touch-action: manipulation;
+body {margin:0;overflow-wrap:anywhere}
+a {text-decoration:none}
+nav a,.me,.bell,.quick,.profile,.entry,.activity,.chainCard,.serviceGrid a {color:inherit}
+nav a {display:flex;align-items:center}
+nav a.active:after {content:"";position:absolute;bottom:0;left:15%;right:15%;height:3px;background:var(--teal);border-radius:4px}
+svg:not(h1 svg) {fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+.face {width:46px;height:46px}
+.me .face {width:36px;height:36px}
+.profile .face {width:72px;height:72px}
+.f1 {background-position:50% 0}
+.f2,.q1 .lk-tile {background-position:100% 0}
+.f3 {background-position:0 50%}
+.f4 {background-position:50% 50%}
+.f5 {background-position:100% 50%}
+.f6,.q2 .lk-tile {background-position:0 100%}
+.f7 {background-position:50% 100%}
+.f8,.q3 .lk-tile {background-position:100% 100%}
+.filters a,.serviceGrid a {text-align:center}
+.filters {flex-wrap:wrap}
+.notice {background:#ddf8ef;color:#08634e;padding:12px 18px;border-radius:12px}
+.detail form.stack,details form {margin:18px 0}
+.detail .skill {white-space:normal}
+.times {gap:10px}
+.times label {position:relative}
+.times input[type=radio] {position:absolute;width:1px;height:1px;opacity:0}
+.times span {display:block;padding:12px 0;border-radius:10px;background:#edf8f6;text-align:center;cursor:pointer}
+.times input:disabled + span {color:#9ca8a9;background:#f3f5f6;cursor:not-allowed}
+.times input:checked + span {background:#008974;color:white}
+.times input:focus-visible + span {outline:2px solid var(--teal)}
+.inbox {display:grid;grid-template-columns:1fr 2fr 1fr;gap:16px;align-items:start}
+.inbox .panel {padding:20px;min-width:0;max-width:none;align-self:start}
+.inbox button {white-space:normal}
+.inbox iframe {border:0;width:100%;height:390px;background:#f5f8fa;border-radius:14px}
+.stream {height:100dvh;overflow:auto;display:flex;flex-direction:column-reverse}
+.log {padding:15px;display:grid;gap:10px;justify-items:start}
+.log article {max-width:90%}
+.mine {justify-self:end;text-align:right}
+.bubble {border-radius:0 12px 12px;padding:10px 15px;background:white;text-align:left}
+.mine .bubble {background:#caf4e9;border-radius:12px 0 12px 12px}
+.bubble img {max-width:100%;max-height:260px}
+.entry:target {background:var(--soft)}
+footer details {margin-top:10px}
+footer .row {justify-content:center;margin-top:12px}
+audio {max-width:95%}
+#intro {display:none}
+#intro:target {display:flex;position:fixed;inset:0;z-index:20;background:#d5f6f1;align-items:center;justify-content:center;gap:20px;flex-direction:column}
+#intro img {width:120px;animation:flip 2.4s ease-in-out}
+@keyframes flip {from{transform:rotateY(-360deg) scale(.3)}to{transform:none}}
+@media(max-width:970px){
+ .inbox {grid-template-columns:100%}
+ .inbox aside {display:flex}
+ .conversations {display:none}
+ .inbox iframe {height:310px}
+ .inbox .panel {padding:14px}
 }
-@media print, (prefers-reduced-motion: reduce) {
-  .lk-page-paper { display: none; }
+@media(max-width:760px){
+ .dates.filters {display:grid;grid-template-columns:repeat(4,1fr)}
+ .dates.filters a {padding:8px 0}
+ .profile .skill {max-width:45vw}
+ .profile .line {row-gap:2px}
+ .bar .me span:last-of-type {display:inline;max-width:60px}
+ .entry.wrap>.grow {flex-basis:100%}
 }
-
-.public-demo-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 5px max(4%, (100% - 1180px) / 2);
-  background: #e1f6f1;
-  color: #18685d;
-  font-size: clamp(10px, 2.8vw, 12px);
+@media(prefers-reduced-motion:no-preference){
+ .quick:hover .art,.bell:hover svg,.entry:hover svg {transform:scale(1.08) rotate(-5deg)}
+ .art,svg {transition:transform .25s}
+ .panel,.hero {animation:arrive .25s ease-out}
+ @keyframes arrive {from{opacity:.6}}
 }
-.public-demo-bar a { color: inherit; text-decoration: none; }
-.public-demo-bar a:hover { text-decoration: underline; }
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{header,footer,.no-print,.head a,form,.notice{display:none!important}body{background:white}}

@@ -1,0 +1,80 @@
+{{define "meta"}}<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="public/logo.svg"><link rel="stylesheet" href="public/style.css">{{end}}
+{{define "error"}}<!doctype html><html lang="zh-CN"><head>{{template "meta"}}<title>操作未完成 · 链康医院</title></head>
+<body><main class="container"><section class="panel stack"><h2>操作未完成</h2><p class="error">{{.}}</p><p>可用浏览器后退键返回上一页。</p><a href="./">返回首页</a></section></main></body></html>{{end}}
+{{define "csrf"}}<input type="hidden" name="csrf" value="{{.CSRF}}">{{end}}
+{{define "member"}}<label>就诊人<select name="member">{{range .Members}}<option value="{{.Name}}">{{.Name}} · {{.Relation}}</option>{{end}}</select></label>{{end}}
+{{define "empty"}}<div class="empty">暂无相关记录</div>{{end}}
+{{define "page"}}<!doctype html>
+<html lang="zh-CN"><head>{{template "meta"}}<title>{{.Page}} · 链康医院</title></head>
+<body>
+<header><div class="container bar">
+<a class="brand" href="./"><img src="public/logo.svg" alt="">链康医院</a>
+{{if not .Physician}}<nav>{{range nav}}<a href="?p={{.}}" {{if eq $.Page .}}class="active" aria-current="page"{{end}}>{{.}}</a>{{end}}</nav>{{end}}
+<div class="row right">
+{{if not .Physician}}<a class="secure" href="?p=联盟链存证">{{template "shield"}} 联盟链存证</a>
+<a class="bell {{if .Unread}}unread{{end}}" href="?p=消息中心" aria-label="消息中心"><svg width="23" height="23" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a2 2 0 0 0 3.4 0"/></svg></a><i></i>{{end}}
+<a class="row me" href="?p=账号" aria-label="账号管理"><span class="face f{{if .Physician}}{{.DocID}}{{else}}8{{end}}"></span><span>{{.Name}}</span>⌄</a>
+</div></div></header>
+<main class="container">
+{{if .Notice}}<div class="notice" role="status">{{.Notice}}</div>{{end}}
+{{if eq .Page "首页"}}{{template "home" .}}
+{{else if eq .Page "诊聊"}}{{template "chat" .}}
+{{else}}<section class="panel detail">
+<div class="head between wrap"><h2>{{.Page}}</h2>
+{{if eq .Page "预约挂号"}}<a href="?p=我的预约">我的预约 ›</a>
+{{else if eq .Page "在线问诊"}}<a href="?p=我的问诊">我的问诊 ›</a>
+{{else if eq .Page "健康档案"}}<a href="?p=联盟链存证">联盟链存证 ›</a>
+{{else if eq .Page "我的预约"}}<a href="?p=预约挂号">预约挂号 ›</a>
+{{else if eq .Page "在线缴费"}}<a href="?p=电子票据">电子票据 ›</a>
+{{else if eq .Page "凭证详情"}}<a href="?p=健康档案">返回档案</a>
+{{else if eq .Page "我的问诊"}}<a href="?p=在线问诊">＋ 新建问诊</a>
+{{else if .Physician}}<a href="./">医生工作台</a>
+{{else}}<a class="more" href="./">返回首页</a>{{end}}</div>
+{{if eq .Page "预约挂号" "在线问诊"}}{{template "search" .}}{{template "doctors" .}}
+{{else if eq .Page "医生详情" "选择时段" "发起问诊"}}{{template "start" .}}
+{{else if eq .Page "我的预约" "在线缴费"}}{{template "payments" .}}
+{{else if eq .Page "健康档案" "联盟链存证" "电子处方" "电子票据" "电子病历" "报告查询"}}{{template "records" .}}
+{{else if eq .Page "凭证详情"}}{{template "proof" .}}
+{{else if eq .Page "我的问诊" "医生工作台"}}{{template "inbox" .}}
+{{else}} {{template "services" .}} {{end}}
+</section>{{end}}
+</main><footer>链康医院 · 本地联盟链模拟 · 仅限虚构资料，无真实诊疗和交易
+<details><summary>音乐与开场</summary><div class="row wrap"><a href="#intro">重播开场</a> 晴日花园 <audio controls loop preload="none" src="public/sound/garden.mp3"></audio></div></details>
+<div id="intro"><a href="#">跳过</a><img src="public/logo.svg" alt=""><h1>链康医院</h1><audio controls preload="none" src="public/liankang-intro.mp3"></audio></div>
+</footer></body></html>{{end}}
+
+{{define "shield"}}<svg width="17" height="17" viewBox="0 0 24 24"><path d="M12 2Q8 5 4 5v7q0 6 8 10 8-4 8-10V5q-4 0-8-3Z"/><path d="m9 12 2 2 4-4"/></svg>{{end}}
+{{define "search"}}<form class="search" method="get">
+<input type="hidden" name="p" value="{{if eq .Page "预约挂号"}}预约挂号{{else}}在线问诊{{end}}">
+<svg width="22" height="22" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m16 16 5 5"/></svg>
+<input type="search" name="q" value="{{.Query}}" maxlength="60" aria-label="搜索科室、医生或症状" placeholder="搜索科室、医生或症状"><button class="btn">搜索</button></form>{{end}}
+{{define "home"}}
+<section class="hero"><div class="landscape"></div>
+<div class="intro"><h1>{{.Greeting}}，{{.Name}}<svg width="44" height="40" viewBox="0 0 48 42" aria-hidden="true"><circle cx="23" cy="21" r="11" fill="#ffbf3c"/><path stroke="#ffb637" stroke-width="3" d="M23 6V2M23 36v4M8 21H4M38 21h4M12 10 9 7M34 10l3-3M12 32l-3 3"/><path d="M20 37a6 6 0 010-12 10 10 0 0119-1 6.6 6.6 0 010 13Z" fill="white"/></svg></h1>
+{{template "search" .}}
+<div class="hot">热门搜索<a href="?p=在线问诊&q=感冒发热">感冒发热</a><a href="?p=在线问诊&q=皮肤科">皮肤科</a><a href="?p=在线问诊&q=儿科">儿科</a><a href="?p=体检预约">体检预约</a></div></div></section>
+<section class="primary">
+<a class="quick q0" href="?p=预约挂号"><div><h2>预约挂号</h2><span>选科室 · 约医生</span></div><span class="art"><span class="lk-tile"></span></span></a>
+<a class="quick q1" href="?p=在线问诊"><div><h2>在线问诊</h2><span>足不出户问医生</span></div><span class="art"><span class="lk-tile"></span></span></a>
+<a class="quick q2" href="?p=报告查询"><div><h2>报告查询</h2><span>检验检查结果</span></div><span class="art"><span class="lk-tile"></span></span></a>
+<a class="quick q3" href="?p=在线缴费"><div><h2>在线缴费</h2><span>快速缴纳费用</span></div><span class="art"><span class="lk-tile"></span></span></a>
+</section>
+<div class="columns"><section class="panel" id="doctors">
+<div class="head between wrap"><h2>推荐医生</h2><div class="row"><a class="row" href="?p=我的问诊"><svg width="19" height="19" viewBox="0 0 24 24"><path d="M8 20A9 9 0 1 0 4 16L2 22ZM8 12h.1M12 12h.1M16 12h.1"/></svg>医生聊天</a><i></i><a href="?p=在线问诊" class="more">全部医生 ›</a></div></div>
+{{template "doctors" .}}</section>
+<aside><section class="panel"><div class="head between"><h2>就诊动态</h2><a class="more" href="?p=消息中心">全部动态 ›</a></div>{{template "activity" .}}</section>
+<a class="chainCard" href="?p=联盟链存证"><div><b>联盟链存证</b><p>已有 <strong>{{len .Records}}</strong> 份医疗凭证上链</p><span class="row">查看存证 →</span></div>{{template "shield"}}</a>
+<section class="panel"><div class="head between"><h2>常用服务</h2><a href="?p=便民服务" class="more">更多 ›</a></div><div class="serviceGrid">{{range slice services 4 8}}<a href="?p={{.}}">{{.}}</a>{{end}}</div></section>
+</aside></div>{{end}}
+{{define "activity"}}
+<a class="activity" href="?p=我的预约"><span class="round green"><svg width="22" height="22" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M8 2v4m8-4v4M3 10h18M8 15h.1m4 0h.1m4 0h.1"/></svg></span><div class="grow"><b>{{with .Next}}{{(doc .Doc).Dept}} · {{(doc .Doc).Name}}{{else}}我的预约{{end}}</b><p>{{with .Next}}{{.Date}}　{{.Time}}{{else}}暂无待就诊预约{{end}}</p></div><span class="end green">查看预约 ›</span></a>
+<a class="activity" href="?p=报告查询"><span class="round blue"><svg width="22" height="22" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6m-6 5 2 2 4-4"/></svg></span><div class="grow"><b>检查报告</b><p>共 {{.Reports}} 份报告</p></div><span class="end blue">查看报告 ›</span></a>
+<a class="activity" href="?p=在线缴费"><span class="round orange"><b>¥</b></span><div class="grow"><b>待缴费用</b><p>¥{{.Due}}.00</p></div><span class="end orange">查看账单 ›</span></a>{{end}}
+
+{{define "doctors"}}
+<div class="filters">{{range tabs}}<a class="{{if eq $.Tab .}}selected{{end}}" href="?p={{$.Page}}&tab={{.}}&q={{$.Query}}{{if eq $.Page "首页"}}#doctors{{end}}">{{.}}</a>{{end}}</div>
+{{range .Doctors}}<div class="doctor"><a class="row profile" href="?p=医生详情&doc={{.ID}}">{{template "profile" .}}</a>
+{{if eq $.Page "预约挂号"}}<a class="outline" href="?p=选择时段&doc={{.ID}}">预约挂号</a>{{else}}<a class="outline" href="?p=发起问诊&doc={{.ID}}">立即问诊</a>{{end}}</div>
+{{else}}<div class="empty">暂无匹配医生，请尝试其他关键词<a href="?p=导诊助手">查看导诊助手</a></div>{{end}}{{end}}
+{{define "profile"}}<span class="face f{{.ID}}"></span><div><div class="line"><b>{{.Name}}</b>{{.Rank}}<i></i>{{.Dept}}</div><div class="skill">擅长：{{.Field}}</div><div class="row rating"><strong>★ {{.Star}}</strong><i></i>接诊 {{.Count}} 人次</div></div>{{end}}

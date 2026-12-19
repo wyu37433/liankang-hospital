@@ -1,0 +1,58 @@
+{{define "inbox"}}
+{{if .Desk}}<p class="note">{{if .Demo}}演示医生工作台，仅显示当前演示空间中的问诊。{{else}}{{.Name}}医生 · 仅显示分配给您的问诊。{{end}}</p>{{end}}
+<form method="get" class="search"><input type="hidden" name="p" value="{{.Page}}"><input name="q" placeholder="搜索医生、科室、就诊人或消息" value="{{.Query}}"><button class="btn">搜索</button></form>
+<div class="filters">{{range chatTabs}}<a href="?p={{$.Page}}&q={{$.Query}}&tab={{.}}" class="{{if eq $.Tab .}}selected{{end}}">{{.}}</a>{{end}}</div>
+{{template "list" .}}
+{{if .Physician}}<h3>门诊预约</h3>{{range .Bookings}}<div class="entry wrap">{{.Member}} · {{.Date}} {{.Time}} <span class="label">{{.Status}}</span></div>{{else}}{{template "empty"}}{{end}}{{end}}
+{{end}}
+{{define "list"}}{{range .Chats}}<a class="entry" href="{{$.Link .}}"><span class="face f{{.Doc}}"></span><div class="grow">
+<b>{{if $.Desk}}{{.Member}}{{else}}{{(doc .Doc).Name}}{{end}}</b> · {{(doc .Doc).Dept}}<p class="ellipsis">{{if .Last.Text}}{{.Last.Text}}{{else}}[图片]{{end}}</p><small>{{stamp .Last.Time}}</small></div><span class="label">{{.Status}}</span></a>
+{{else}}<div class="empty">暂无问诊{{if not .Desk}}<a href="?p=在线问诊">选择医生</a>{{end}}</div>{{end}}{{end}}
+{{define "target"}}{{template "csrf" .}}<input type="hidden" name="id" value="{{.V.ID}}"><input type="hidden" name="owner" value="{{.V.Owner}}">{{if .Desk}}<input type="hidden" name="asDoctor" value="1">{{end}}{{end}}
+{{define "chat"}}
+<section class="inbox">
+<aside class="panel"><a href="{{if .Desk}}?p=医生工作台{{else}}?p=我的问诊{{end}}">‹ {{if .Desk}}医生工作台{{else}}我的问诊{{end}}</a>
+<div class="conversations">{{template "list" .}}</div></aside>
+{{with .V}}
+<div class="panel stack talk">
+<div class="between wrap row"><h2>{{(doc .Doc).Name}} · {{(doc .Doc).Dept}}</h2><a href="{{$.Link .}}">刷新状态 ↻</a></div>
+<p>{{.Member}} · {{if $.Desk}}医生端{{else}}患者端{{end}} {{if and $.Demo (not $.Desk)}} · <a href="?p=诊聊&id={{.ID}}&desk=1" target="_blank" rel="noopener">打开医生端 ↗</a>{{end}}</p>
+<iframe title="问诊消息" src="?p=消息流&id={{.ID}}&desk={{if $.Desk}}1{{else}}0{{end}}"></iframe>
+{{if .Active}}
+{{if and $.Desk (eq .Status "待接诊")}}
+<form method="post">{{template "target" $}}<button class="btn" name="op" value="accept">接诊</button></form>
+{{else}}
+<form class="stack" method="post" enctype="multipart/form-data">{{template "target" $}}
+<textarea name="text" maxlength="1500" placeholder="请输入虚构消息或选择图片"></textarea>
+<div class="row wrap"><label class="grow">图片（430 KB 以内）<input name="photo" type="file" accept="image/png,image/jpeg,image/webp"></label><button class="btn" name="op" value="send">发送</button></div></form>
+{{end}}
+{{else}}<div class="note pre">{{.Status}}　{{.Summary}}</div>{{end}}
+</div>
+<aside class="panel">
+<h3>问诊详情</h3>
+{{if .Active}}
+{{with .Shared}}<details open><summary>已授权 · {{.Title}}</summary><p class="pre">{{.Body}}</p></details>{{end}}
+{{if $.Desk}}
+{{if eq .Status "问诊中"}}
+<details><summary>新增报告</summary><form method="post" class="stack">{{template "target" $}}
+<input name="title" required maxlength="60" placeholder="报告标题"><textarea required name="text" maxlength="1500" placeholder="报告内容"></textarea>
+<button name="op" value="report" class="btn">确认存证</button></form></details>
+<details><summary>结诊归档</summary><form method="post" class="stack">{{template "target" $}}<textarea required name="text" maxlength="1500" placeholder="结诊小结"></textarea>
+<textarea name="rx" maxlength="500" placeholder="示例处方（选填）"></textarea><button name="op" value="finish" class="btn">确认结诊</button></form></details>{{end}}
+{{else}}
+<details><summary>授权资料</summary><p>仅分享一份资料，结诊自动撤回。已阅读的信息无法追回。</p>
+<form method="post" class="stack">{{template "target" $}}<input type="hidden" name="op" value="share">
+{{range $.Records}}{{if and (eq .Payload.Member $.V.Member) (eq .Payload.Kind "检查报告" "电子病历")}}<button class="outline" name="share" value="{{.ID}}">{{.Payload.Title}}</button>{{end}}{{end}}
+{{if .Share}}<button name="share" value="">撤回授权</button>{{end}}</form></details>
+{{if eq .Status "待接诊"}}<form method="post">{{template "target" $}}<button name="op" value="close">取消问诊</button></form>{{end}}
+{{end}}
+{{else if and .Proof (not $.Desk)}}<a href="?p=凭证详情&id={{.Proof}}">查看病历存证</a>
+{{if .Rating}}满意度 {{.Rating}} / 5{{else}}<form method="post" class="stack">{{template "target" $}}<label>满意度<select name="rating"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select></label><button name="op" value="review" class="outline">提交评价</button></form>{{end}}{{end}}
+<small>仅用于演示。请勿上传真实病历。</small></aside>
+{{end}}</section>{{end}}
+{{define "stream"}}<!doctype html><html lang="zh-CN"><head>{{template "meta"}}<title>消息</title>{{if .V.Active}}<meta http-equiv="refresh" content="3">{{end}}</head>
+<body class="stream"><div class="log">
+{{range .V.Messages}}<article class="{{if eq $.Desk .Doctor}}mine{{end}}"><small>{{if .Doctor}}医生{{else}}{{$.V.Member}}{{end}} · {{stamp .Time}}</small>
+<div class="bubble pre">{{if .Text}}{{.Text}}{{else}}<img src="{{photo .Image}}" alt="问诊图片">{{end}}</div></article>{{end}}
+<small>{{.V.Status}} {{if .V.Active}} · 消息自动更新{{else if and .V.Proof (not .Desk)}} · <a target="_top" href="?p=凭证详情&id={{.V.Proof}}">查看病历存证</a>{{end}} · <a target="_top" href="{{.Link .V}}">更新问诊详情</a></small>
+</div></body></html>{{end}}

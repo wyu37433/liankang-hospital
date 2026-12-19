@@ -1,0 +1,47 @@
+{{define "services"}}
+{{if eq .Page "便民服务"}}
+<div class="serviceGrid">{{range services}}<a href="?p={{.}}">{{.}} ›</a>{{end}}</div>
+{{else if eq .Page "消息中心"}}
+<form method="post">{{template "csrf" .}}<button class="outline" name="op" value="read">全部标为已读</button></form>
+{{template "activity" .}}<h3>问诊消息</h3>{{template "list" .}}
+{{else if eq .Page "账号"}}
+<div class="stack">
+<p class="note">{{.Name}} · {{if .Demo}}独立演示空间，24 小时后过期，切换账号后无法找回。{{else if .Physician}}医生账号{{else}}患者账号{{end}}</p>
+{{if not .PublicDemo}}
+{{if not .Demo}}<form method="post">{{template "csrf" .}}<button class="outline" name="op" value="logout">退出登录</button></form>{{end}}
+<details open><summary>患者登录</summary>
+<form method="post" class="stack">{{template "csrf" .}}{{template "credentials"}}<button class="btn" name="op" value="login">登录</button></form></details>
+<details><summary>注册</summary><form method="post" class="stack">{{template "csrf" .}}
+<input name="name" maxlength="16" placeholder="虚构姓名" required>{{template "credentials"}}<button class="btn" name="op" value="register">注册</button></form></details>
+<details><summary>医生登录</summary><form method="post" class="stack">{{template "csrf" .}}
+<select name="doc" aria-label="选择医生">{{range doctors}}<option value="{{.ID}}">{{.Name}} · {{.Dept}} · 编号 {{.ID}}</option>{{end}}</select>
+<input type="password" name="key" placeholder="请输入对应 doctor-编号.key 中的密钥" required><button class="btn" name="op" value="physician">医生登录</button></form></details>
+{{end}}</div>
+{{else if eq .Page "就诊人管理"}}
+{{range .Members}}<div class="entry"><b>{{.Name}}</b><span class="label">{{.Relation}}</span></div>{{end}}
+<details open><summary>添加就诊人</summary><form method="post" class="stack">{{template "csrf" .}}
+<input name="name" placeholder="虚构姓名" maxlength="16" required><input name="relation" placeholder="关系" value="家人" maxlength="8" required><button name="op" value="member" class="btn">保存</button></form></details>
+{{else if eq .Page "体检预约" "住院服务"}}
+{{range $i,$p:=packages}}{{if eq (eq $i 2) (eq $.Page "住院服务")}}
+<details class="article" open><summary>{{.Name}} · ¥{{.Fee}}</summary>
+<form method="post" class="stack">{{template "csrf" $}}{{template "member" $}}<input type="hidden" name="item" value="{{$i}}">
+{{if eq $i 2}}<input name="number" required maxlength="20" placeholder="虚构住院号">{{else}}<label>体检日期<select name="date">{{range slice $.Dates 1}}<option>{{.}}</option>{{end}}</select></label>{{end}}
+<button name="op" value="package" class="btn">提交并去缴费</button></form></details>{{end}}{{end}}
+{{else if eq .Page "健康记录" "意见反馈"}}
+<form method="post" class="stack">{{template "csrf" .}}
+{{if eq .Page "健康记录"}}{{template "member" .}}<textarea name="text" maxlength="200" placeholder="记录虚构指标，如血压、心率等" required></textarea><button class="btn" name="op" value="metric">记录指标</button>
+{{else}}<textarea name="text" maxlength="500" required placeholder="仅保存在当前账号内"></textarea><button class="btn" name="op" value="feedback">提交反馈</button>{{end}}</form>
+{{if eq .Page "健康记录"}}{{template "notes" .Metrics}}{{else}}{{template "notes" .Feedback}}{{end}}
+{{else if eq .Page "导诊助手"}}<p class="note">按医生专长查找科室。急危重症请拨打 120。</p>
+{{range doctors}}<a class="entry" href="?p=医生详情&doc={{.ID}}"><span class="grow">{{.Field}}</span><span class="label">{{.Dept}} ›</span></a>{{end}}
+{{else if eq .Page "就医指南"}}
+<h3>门诊就诊流程</h3><p>预约后缴费。当天到「我的预约」签到取号，按楼层候诊。预约时段前退号，已付挂号费将模拟退款。</p>
+<div class="article"><h3>楼层指引（示例院区）</h3><p>1 层　导诊台、药房、收费处</p>{{range doctors}}<p>{{floor .ID}} 层　{{.Dept}}</p>{{end}}</div>
+<p class="note">本平台不提供急救服务。突发严重胸痛、意识障碍或呼吸困难请立即拨打 120。</p>
+{{else if eq .Page "健康科普"}}
+<details class="article" open><summary>家庭血压如何记录</summary><p>安静休息至少 5 分钟，坐姿测量，上臂与心脏同高。记录测量时间及结果，复诊时带给医生参考。</p></details>
+<details class="article"><summary>预防呼吸道感染</summary><p>保持室内通风、勤洗手。咳嗽、打喷嚏时用纸巾或手肘遮掩口鼻。</p></details>
+<details class="article"><summary>就诊前的准备</summary><p>整理症状开始时间、变化情况、既往史、过敏史、用药清单和相关检查结果，方便医生了解情况。</p></details>
+{{end}}{{end}}
+{{define "notes"}}{{range .}}<div class="article"><small>{{.Member}} · {{stamp .Time}}</small><div class="pre">{{.Text}}</div></div>{{end}}{{end}}
+{{define "credentials"}}<input name="account" autocomplete="username" placeholder="账号" maxlength="60" required><input type="password" name="password" placeholder="至少 8 位密码" minlength="8" maxlength="128" required>{{end}}
